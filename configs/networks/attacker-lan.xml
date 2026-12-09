@@ -1,0 +1,6 @@
+<!-- Attacker segment: L2-only bridge, no host IP, no DHCP.
+     The attacker OPNsense VM serves 10.0.0.1 and DHCP/DNS on this bridge. -->
+<network>
+  <name>attacker-lan</name>
+  <bridge name='virbr-atk' stp='on' delay='0'/>
+</network>

@@ -1,0 +1,25 @@
+# Secrets — never commit
+.env
+*.env
+!*.env.example
+keys/
+*.key
+*.pem
+*_token*
+secrets/
+*credential*
+
+# Model weights / large binaries
+*.gguf
+*.bin
+*.safetensors
+*.tar.gz
+
+# Local/scratch
+*.log
+scratch/
+__pycache__/
+
+# The untrusted ARTEX fork is referenced by URL, never vendored
+artex-repos/
+*ARTEX*/
