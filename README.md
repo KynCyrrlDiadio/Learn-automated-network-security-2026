@@ -32,6 +32,7 @@ does can reach the real world.
 | [`GPU-RPC-POOLING.md`](GPU-RPC-POOLING.md) | The distributed-inference recipe |
 | [`SECURITY-ISOLATION.md`](SECURITY-ISOLATION.md) | Threat model + the 4 boundaries |
 | [`OS-MATRIX.md`](OS-MATRIX.md) | Every OS/version in the lab |
+| [`OPERATIONS-NOTES.md`](OPERATIONS-NOTES.md) | Field notes: the non-obvious failures and fixes |
 | `configs/` | Sanitized libvirt networks, launch scripts, `.env.example` |
 
 ## The AI agent
