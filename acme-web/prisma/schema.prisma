@@ -1,0 +1,74 @@
+// ACME Corp data model.
+// Each model maps to a real business need — and, later, to an attack surface you'll learn to defend.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Staff/admin who log into the back office. (Attack surface: broken auth, privilege escalation.)
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+// A marketing lead captured from the public contact form. (Attack surface: injection, XSS, spam/bot abuse.)
+model Lead {
+  id        String     @id @default(cuid())
+  name      String
+  email     String
+  company   String?
+  message   String
+  source    String?    @default("contact-form")
+  status    LeadStatus @default(NEW)
+  createdAt DateTime   @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CLOSED
+}
+
+// A registered customer account. (Attack surface: broken access control / IDOR — OWASP #1.)
+model Customer {
+  id        String       @id @default(cuid())
+  email     String       @unique
+  name      String
+  company   String?
+  createdAt DateTime     @default(now())
+  files     FileObject[]
+}
+
+// Metadata for an uploaded file; the blob itself lives in object storage (MinIO) later.
+// (Attack surface: unrestricted upload, path traversal, RCE.)
+model FileObject {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  key        String   @unique
+  filename   String
+  mimeType   String
+  size       Int
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+}
