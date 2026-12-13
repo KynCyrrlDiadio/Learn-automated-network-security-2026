@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import punk from "@/assets/punk-0506.png";
 
-export const BRAND_NAME = "Punk #0506 Network Services";
+export const BRAND_NAME = "Mock up attack surface";
 
 /** The profile picture. Pixel art, so it is scaled without smoothing. */
 export function BrandAvatar({ size, priority }: { size: number; priority?: boolean }) {
