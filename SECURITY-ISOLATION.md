@@ -10,8 +10,11 @@ not the model's compliance or the app's own brakes.
 Key consequences baked into the design:
 - The model itself makes **no network calls** — it emits tool calls; a harness does the I/O.
   "Internet for the model" = "a filtered research door for the harness."
-- The attack framework's own target-gate/safety rules are treated as **off by default** —
-  the VM + firewall + isolated networks are the real control.
+- We do not *rely* on the attack framework's own target-gate as the control — the VM +
+  firewall + isolated networks are. This is defence-in-depth, **not** a claim the framework's
+  gate is weak: upstream's gate is operator-owned and fail-closed (egress is granted only by an
+  operator-approved task scope, frozen at approval), with an authenticated posture API to query
+  it. We keep our outer layers because one gate, however good, should never be the only wall.
 
 ## The four nested boundaries
 
@@ -49,8 +52,14 @@ research egress — *punched at L1/L4, never by weakening a layer.*
   because the **VM boundary (L2), not the container runtime, is the real wall** between the
   agent and the host, and a *working* L4 sandbox is worth more than a stronger-on-paper L3
   that refuses to start. See [`OPERATIONS-NOTES.md`](OPERATIONS-NOTES.md) §3.
-- **Not final:** this L3 downgrade is accepted *for now*. Getting rootless Podman (or another
-  runtime) to honour the `uid=` tmpfs mount — and drop the root daemon — is a tracked TODO.
+- **Not final, but not a Podman chase.** This L3 downgrade is accepted *for now*. Rootless
+  Podman is a dead end here: upstream 0.7.1 makes `ARTEX_SANDBOX=required` the default and
+  states the runner **needs the Docker socket** (it even special-cases Kali in `get.docker.com`),
+  so the sandbox pipeline assumes Docker. The realistic routes to drop the root daemon are the
+  ones upstream actually ships: the **Kubernetes `artex-runner` backend** (runner off the VM
+  entirely) or the **opt-in SELinux overlay with `:Z` volume labels** (PR #683) to confine the
+  daemon in place. Tracked as a TODO against *those*, not Podman's `uid=` tmpfs. See
+  [`docs/UPSTREAM-REVIEW-2026-12.md`](docs/UPSTREAM-REVIEW-2026-12.md).
 
 ## L4 — app sandbox
 
