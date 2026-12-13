@@ -17,8 +17,9 @@ Key consequences baked into the design:
 
 ```
 L1  Host firewalld + isolated libvirt networks   ← network boundary; lab→real-world DROP
-L2  KVM virtual machine (Kali)                    ← a container escape lands in the VM, not host
-L3  Rootless Podman (daemonless)                  ← an escape = unprivileged user, NOT root
+L2  KVM virtual machine (Kali)                    ← a container escape lands in the VM, not the host
+L3  Docker containers (root daemon in the VM)     ← WEAKER than it looks: an escape can reach root
+                                                     *inside the VM* — L2 is the real wall (see note)
 L4  App sandbox (per-task worker)                 ← Internal:true net, deny-by-default egress
                                                      proxy, cap-drop ALL, no-new-privs, ro-rootfs
 ```
@@ -36,11 +37,20 @@ research egress — *punched at L1/L4, never by weakening a layer.*
   inference VM's management interface (SSH) via an OPNsense WAN back-path.
 - The unauthenticated GPU-RPC port is firewall-scoped to the inference VM's IP only.
 
-## L2–L3 — VM + rootless containers
+## L2–L3 — VM + containers
 
 - The attack tooling never runs on the host — only inside the Kali VM.
-- Rootless Podman (not Docker): a container escape lands as an unprivileged user inside the
-  VM, not as root, and there is no root daemon to hijack.
+- **Docker, not rootless Podman — a deliberate downgrade at L3.** The L4 app sandbox hardens
+  each worker with a tmpfs mounted `uid=10001`; Podman rejects that mount option, Docker
+  accepts it, so under Podman the sandbox never spawns at all. The lab therefore runs the
+  ARTEX containers on Docker, whose daemon runs as **root inside the Kali VM**. Be honest
+  about the cost: a container escape here can land as **root in the VM** — rootless Podman
+  would have left it an unprivileged user with no root daemon to hijack. We take that trade
+  because the **VM boundary (L2), not the container runtime, is the real wall** between the
+  agent and the host, and a *working* L4 sandbox is worth more than a stronger-on-paper L3
+  that refuses to start. See [`OPERATIONS-NOTES.md`](OPERATIONS-NOTES.md) §3.
+- **Not final:** this L3 downgrade is accepted *for now*. Getting rootless Podman (or another
+  runtime) to honour the `uid=` tmpfs mount — and drop the root daemon — is a tracked TODO.
 
 ## L4 — app sandbox
 
@@ -54,6 +64,8 @@ research egress — *punched at L1/L4, never by weakening a layer.*
   firewall / research proxy must own and pin DNS in LIVE mode.
 - Prebuilt/third-party binaries and the attack framework are **untrusted**; audit before
   trusting, pin by commit/digest, never run their installers on the host.
+- **Docker's daemon runs as root inside the Kali VM** (the L3 downgrade above). This makes the
+  VM-escape surface the one that matters: keep the VM patched and never weaken L2 to compensate.
 
 ## Operating modes
 

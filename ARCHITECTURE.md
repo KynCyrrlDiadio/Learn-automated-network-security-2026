@@ -21,7 +21,7 @@
                ┌─────────────┴────────────────────────────────┴─────────┐
                │ kali VM  (eth1 ai-net, eth0 attacker-lan)               │
                │  ┌─────────────────────────────────────────────────┐   │
-               │  │ rootless Podman → ARTEX fork                     │   │
+               │  │  Docker (root daemon in VM) → ARTEX fork        │   │
                │  │  • artex (UI/API, 127.0.0.1:8787)               │   │
                │  │  • artex-runner (sandbox broker)                │   │
                │  │  • per-task worker (internal net + egress proxy)│   │

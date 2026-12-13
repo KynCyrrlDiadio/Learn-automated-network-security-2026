@@ -6,7 +6,7 @@
 |------|----|-------|
 | **Host** (hypervisor + display) | Fedora 43 (kernel 7.1.x) | libvirt/QEMU-KVM; RPM Fusion nvidia 580; CUDA 13.2 toolkit |
 | **gpu-server** (inference) | Ubuntu Server 24.04.5 | VFIO GPU passthrough; nvidia 580-open; llama.cpp (CUDA+RPC); ai-net only |
-| **kali** (attacker/agent host) | Kali Rolling | rootless Podman; runs the ARTEX fork |
+| **kali** (attacker/agent host) | Kali Rolling | Docker (root daemon in VM, see SECURITY-ISOLATION.md); runs the ARTEX fork |
 | **attacker-opnsense** (gateway) | OPNsense 26.7 (FreeBSD) | WAN→virbr0, LAN→attacker-lan 10.0.0.1 |
 | **opnsense** (victim gateway) | OPNsense 26.7 (FreeBSD) | WAN→virbr0, LAN→lab-lan 10.10.10.1 |
 | **win11-lab** (victim) | Windows 11 Pro | behind the victim gateway |

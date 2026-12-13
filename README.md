@@ -17,7 +17,7 @@ does can reach the real world.
   kernels* (bare-metal host + a VFIO-passthrough VM) fused into one 32 GB tensor-parallel
   model, with the host keeping its display. See [`GPU-RPC-POOLING.md`](GPU-RPC-POOLING.md).
 - **4-layer isolation stack** around an untrusted autonomous agent — host firewall +
-  isolated virtual networks → KVM VM → rootless Podman → app sandbox. See
+  isolated virtual networks → KVM VM → Docker containers → app sandbox. See
   [`SECURITY-ISOLATION.md`](SECURITY-ISOLATION.md).
 - **Two-firewall network topology** (attacker gateway + victim gateway) on a triple-NAT
   sandbox. See [`NETWORK.md`](NETWORK.md).
